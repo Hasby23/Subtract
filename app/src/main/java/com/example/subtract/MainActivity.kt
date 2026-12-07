@@ -37,8 +37,17 @@ class MainActivity : ComponentActivity() {
 
 //@Preview(showBackground = true)
 //@Composable
-//fun GreetingPreview() {
+//fun GreetingPreview(
+//    modifier: Modifier = Modifier
+//) {
 //    SubtractTheme {
-//        Greeting("Android")
+//        CategoryCard(
+//            modifier = modifier,
+//            icon = "tes_1",
+//            percentage = 35,
+//            category = "Entertainment",
+//            totalPrice = 10000.0,
+//            numberOfSub = 5
+//        )
 //    }
 //}

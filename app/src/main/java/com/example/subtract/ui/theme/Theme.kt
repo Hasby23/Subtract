@@ -12,30 +12,36 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80,
-    background = Color.Blue
+private val LightColorScheme = lightColorScheme(
+    primary = Color(0xFF3525CD),
+    onPrimary = Color(0xFFFFFFFF),
+
+    tertiaryContainer = Color(0xFF1E1B4B),   // Deep indigo-slate hero card in Light Mode
+    onTertiaryContainer = Color(0xFFFFFFFF), // Crisp white text on top
+
+    background = Color(0xFFCBDBF5),          // Outer periwinkle backdrop in Light Mode
+    onBackground = Color(0xFF0B1C30),
+    surface = Color(0xFFCBDBF5),
+    onSurface = Color(0xFF0B1C30),           // "Aa" headline & primary text
+    onSurfaceVariant = Color(0xFF464555),    // "Aa" body & secondary text
+    surfaceContainerLow = Color(0xFFDCE9FF), // Light icy-blue Card color
+    outline = Color(0xFF777587)              // Muted top labels ("Headline", "Body")
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Color(0xff4F46E5),
-    secondary = Color(0xff10B981),
-    tertiary = Color(0xff1E1B4B),
-    background = Color(0xFFFFFBFE),
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xffffffff),
+private val DarkColorScheme = darkColorScheme(
+    primary = Color(0xFFC3C0FF),
+    onPrimary = Color(0xFF1A0096),
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    tertiaryContainer = Color(0xFF312E81),   // Rich royal indigo hero card in Dark Mode
+    onTertiaryContainer = Color(0xFFE0E7FF),  // Soft ice-white text on top
+
+    background = Color(0xFF0A101D),          // Deep navy backdrop in Dark Mode
+    onBackground = Color(0xFFD3E4FE),
+    surface = Color(0xFF0A101D),
+    onSurface = Color(0xFFD3E4FE),           // Light ice-blue "Aa" headline text
+    onSurfaceVariant = Color(0xFFC7C4D8),    // Muted lavender-gray "Aa" body text
+    surfaceContainerLow = Color(0xFF152033), // Dark slate-navy Card color
+    outline = Color(0xFF8A8D9E)              // Muted top labels ("Headline", "Body")
 )
 
 @Composable
