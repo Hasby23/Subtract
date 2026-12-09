@@ -1,11 +1,10 @@
 package com.example.subtract.ui.subscriptions
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.subtract.data.SubscriptionRepository
 import com.example.subtract.modal.Subscription
+import com.example.subtract.modal.SubscriptionCategory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -14,30 +13,39 @@ import kotlinx.coroutines.flow.stateIn
 
 data class AllSubscriptionsUiState(
     val subscriptions: List<Subscription> = emptyList(),
+    val activeCount: Int = 0,
     val searchQuery: String = "",
-    val selectedCategory: String? = ""
+    val selectedCategory: String? = null
 )
 
 class AllSubscriptionsViewModel : ViewModel() {
 
     private val _searchQuery = MutableStateFlow("")
-    private val _selectedCategory = MutableStateFlow<String?>("All")
+    private val _selectedCategory = MutableStateFlow<String?>(null)
 
-    @RequiresApi(Build.VERSION_CODES.O)
     val uiState: StateFlow<AllSubscriptionsUiState> = combine(
         SubscriptionRepository.subscriptions,
         _searchQuery,
         _selectedCategory
     ) { subs, query, category ->
-        val filtered = subs.filter { sub ->
-            val matchesQuery = query.isBlank() ||
-                    sub.name.contains(query.trim(), ignoreCase = true)
-            val matchesCategory = category == null || sub.category == category
-            matchesQuery && matchesCategory
-        }
+        val trimmedQuery = query.trim()
+        val filtered = subs
+            .filter { sub ->
+                val matchesQuery = trimmedQuery.isEmpty() ||
+                    sub.name.contains(trimmedQuery, ignoreCase = true) ||
+                    sub.notes.contains(trimmedQuery, ignoreCase = true)
+                val matchesCategory = category == null ||
+                    SubscriptionCategory.from(sub.category).label.equals(category, ignoreCase = true)
+                matchesQuery && matchesCategory
+            }
+            .sortedWith(
+                compareByDescending<Subscription> { it.isActive }
+                    .thenBy { it.nextRenewalDate }
+            )
 
         AllSubscriptionsUiState(
             subscriptions = filtered,
+            activeCount = subs.count { it.isActive },
             searchQuery = query,
             selectedCategory = category
         )
@@ -55,7 +63,6 @@ class AllSubscriptionsViewModel : ViewModel() {
         _selectedCategory.value = category
     }
 
-    @RequiresApi(Build.VERSION_CODES.O)
     fun deleteSubscription(id: Int) {
         SubscriptionRepository.deleteSubscription(id)
     }

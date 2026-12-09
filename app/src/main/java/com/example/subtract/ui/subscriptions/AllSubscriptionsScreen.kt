@@ -1,8 +1,5 @@
-package com.example.subtract.screen
+package com.example.subtract.ui.subscriptions
 
-import android.os.Build
-import androidx.annotation.RequiresApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,9 +7,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -35,12 +32,10 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
@@ -48,11 +43,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.example.subtract.modal.dummySubscriptions
-import com.example.subtract.ui.subscriptions.AllSubscriptionsUiState
-import kotlin.String
+import com.example.subtract.modal.Subscription
+import com.example.subtract.modal.SubscriptionCategory
+import com.example.subtract.ui.dashboard.CategoryIconBadge
+import com.example.subtract.ui.dashboard.doubleFormatNumber
+import com.example.subtract.ui.dashboard.formatRenewalDate
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun AllSubscriptionsScreen(
     onSubscriptionClick: (Int) -> Unit,
@@ -60,31 +56,15 @@ fun AllSubscriptionsScreen(
     onSearchQueryChange: (String) -> Unit,
     onCategorySelect: (String?) -> Unit,
     modifier: Modifier = Modifier,
-
 ) {
-    val categories = listOf(
-        "All",
-        "Entertainment",
-        "Productivity",
-        "Health",
-        "Other"
-    )
-
-    var searchQuery by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf(categories.firstOrNull().orEmpty()) }
-
-    val filteredSubscriptions = remember(searchQuery, dummySubscriptions) {
-        if (searchQuery.isBlank()) {
-            dummySubscriptions
-        } else {
-            dummySubscriptions.filter { sub ->
-                sub.name.contains(searchQuery.trim(), ignoreCase = true)
-            }
-        }
+    val categoryFilters = remember {
+        listOf<String?>(null) + SubscriptionCategory.entries.map { it.label }
     }
 
     Column(
-        modifier = modifier.padding(horizontal = 16.dp),
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(
@@ -102,31 +82,31 @@ fun AllSubscriptionsScreen(
                 ),
             ) {
                 Text(
-                    text = "4 Active",
-                    modifier = Modifier.padding(horizontal = 8.dp),
+                    text = "${uiState.activeCount} Active",
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                     style = MaterialTheme.typography.labelMedium
                 )
             }
         }
+
         SubscriptionSearchBar(
-            query = searchQuery,
-            onQueryChange = { searchQuery = it }
+            query = uiState.searchQuery,
+            onQueryChange = onSearchQueryChange
         )
+
         LazyRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             items(
-                items = categories,
-                key = { it }
+                items = categoryFilters,
+                key = { it ?: "All" }
             ) { category ->
-                val isSelected = category == selectedCategory
+                val isSelected = category == uiState.selectedCategory
 
                 Surface(
                     modifier = Modifier
                         .clip(RoundedCornerShape(12.dp))
-                        .clickable {
-                            selectedCategory = category
-                        },
+                        .clickable { onCategorySelect(category) },
                     color = if (isSelected) {
                         MaterialTheme.colorScheme.primary
                     } else {
@@ -134,74 +114,142 @@ fun AllSubscriptionsScreen(
                     },
                 ) {
                     Text(
-                        text = category,
+                        text = category ?: "All",
                         color = if (isSelected) {
                             MaterialTheme.colorScheme.onPrimary
                         } else {
                             MaterialTheme.colorScheme.onSurface
                         },
-                        modifier = Modifier.padding(horizontal = 8.dp)
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                     )
                 }
             }
         }
 
-        LazyColumn(
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-            contentPadding = PaddingValues(bottom = 88.dp)
-        ) {
-            items(
-                items = dummySubscriptions,
-            ) { subscription ->
-                ElevatedCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.elevatedCardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                        contentColor = MaterialTheme.colorScheme.onSurface
+        if (uiState.subscriptions.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = if (uiState.searchQuery.isNotBlank() || uiState.selectedCategory != null) {
+                        "No subscriptions match your filter"
+                    } else {
+                        "No subscriptions yet"
+                    },
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                contentPadding = PaddingValues(bottom = 88.dp)
+            ) {
+                items(
+                    items = uiState.subscriptions,
+                    key = { it.id }
+                ) { subscription ->
+                    SubscriptionListItem(
+                        subscription = subscription,
+                        onClick = { onSubscriptionClick(subscription.id) }
                     )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SubscriptionListItem(
+    subscription: Subscription,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val category = SubscriptionCategory.from(subscription.category)
+    val formattedRenewalDate = remember(subscription.nextRenewalDate) {
+        formatRenewalDate(subscription.nextRenewalDate)
+    }
+    val subtitle = if (subscription.isActive) {
+        "${category.label} · $formattedRenewalDate"
+    } else {
+        "${category.label} · Ends $formattedRenewalDate"
+    }
+
+    ElevatedCard(
+        onClick = onClick,
+        modifier = modifier
+            .fillMaxWidth()
+            .alpha(if (subscription.isActive) 1f else 0.65f),
+        colors = CardDefaults.elevatedCardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface
+        )
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            CategoryIconBadge(
+                category = category,
+                boxSize = 48.dp
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Row(
-                        modifier = modifier.fillMaxWidth().padding(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = modifier
-                                .size(48.dp)
-                                .background(color = Color.Cyan, shape = CircleShape)
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                    Text(
+                        text = subscription.name,
+                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    if (!subscription.isActive) {
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            shape = RoundedCornerShape(6.dp)
                         ) {
                             Text(
-                                text = subscription.name,
-                                fontWeight = FontWeight.SemiBold,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                            Text(
-                                text = "${subscription.category} - ${subscription.nextRenewalDate}",
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
-                        Spacer(Modifier.weight(1f))
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                            horizontalAlignment = Alignment.End
-                        ) {
-                            Text(
-                                text = "Rp.${doubleFormatNumber(subscription.price)}",
-                                textAlign = TextAlign.End,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                            Text(
-                                text = "/${subscription.billingCycle}",
-                                textAlign = TextAlign.End,
+                                text = "Paused",
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
                             )
                         }
                     }
                 }
+                Text(
+                    text = subtitle,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Column(
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalAlignment = Alignment.End
+            ) {
+                Text(
+                    text = "Rp.${doubleFormatNumber(subscription.price)}",
+                    textAlign = TextAlign.End,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = "/${subscription.billingCycle}",
+                    textAlign = TextAlign.End,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall,
+                )
             }
         }
     }

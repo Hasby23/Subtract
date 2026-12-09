@@ -1,7 +1,5 @@
 package com.example.subtract.ui.dashboard
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.subtract.data.SubscriptionRepository
@@ -27,7 +25,6 @@ data class DashboardUiState(
 )
 
 class DashboardViewModel: ViewModel() {
-    @RequiresApi(Build.VERSION_CODES.O)
     val uiState: StateFlow<DashboardUiState> = SubscriptionRepository.subscriptions.map { allSubs ->
         val activeSubs = allSubs.filter { it.isActive }
         val totalMonthly = activeSubs.sumOf { it.price }

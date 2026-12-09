@@ -1,11 +1,9 @@
 package com.example.subtract
 
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -40,14 +38,13 @@ import com.example.subtract.navigation.AddEditSubscriptionRoute
 import com.example.subtract.navigation.AllSubscriptionsRoute
 import com.example.subtract.navigation.DashboardRoute
 import com.example.subtract.navigation.bottomNavItems
-import com.example.subtract.screen.AllSubscriptionsScreen
-import com.example.subtract.screen.DashboardScreen
+import com.example.subtract.ui.subscriptions.AllSubscriptionsScreen
+import com.example.subtract.ui.dashboard.DashboardScreen
 import com.example.subtract.ui.dashboard.DashboardViewModel
 import com.example.subtract.ui.subscriptions.AllSubscriptionsViewModel
 import com.example.subtract.ui.theme.SubtractTheme
 
 class MainActivity : ComponentActivity() {
-    @RequiresApi(Build.VERSION_CODES.O)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -115,7 +112,6 @@ fun AppBottomBar(navController: NavController) {
     }
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()

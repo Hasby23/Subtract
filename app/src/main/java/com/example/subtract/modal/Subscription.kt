@@ -1,7 +1,5 @@
 package com.example.subtract.modal
 
-import android.os.Build
-import androidx.annotation.RequiresApi
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -16,7 +14,6 @@ data class Subscription(
     val notes: String = ""
 )
 
-@RequiresApi(Build.VERSION_CODES.O)
 private fun dateMillis(year: Int, month: Int, day: Int): Long {
     return LocalDate.of(year, month, day)
         .atStartOfDay(ZoneId.systemDefault())
@@ -24,7 +21,6 @@ private fun dateMillis(year: Int, month: Int, day: Int): Long {
         .toEpochMilli()
 }
 
-@RequiresApi(Build.VERSION_CODES.O)
 val dummySubscriptions = listOf(
     Subscription(
         id = 1,
