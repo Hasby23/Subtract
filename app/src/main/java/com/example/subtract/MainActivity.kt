@@ -32,8 +32,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
-import com.example.subtract.navigation.AddEditScreen
+import com.example.subtract.ui.upsert.AddEditScreen
 import com.example.subtract.navigation.AddEditSubscriptionRoute
 import com.example.subtract.navigation.AllSubscriptionsRoute
 import com.example.subtract.navigation.DashboardRoute
@@ -118,7 +117,6 @@ fun AppNavigation() {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
-    // Show the FAB only on top-level tab destinations (hides on AddEditSubscriptionRoute)
     val isTopLevelDestination = bottomNavItems.any { item ->
         currentDestination?.hasRoute(item.route::class) == true
     }
@@ -193,30 +191,11 @@ fun AppNavigation() {
                 )
             }
 
-            composable<AddEditSubscriptionRoute> { backStackEntry ->
-                val route = backStackEntry.toRoute<AddEditSubscriptionRoute>()
+            composable<AddEditSubscriptionRoute> {
                 AddEditScreen(
-                    subscriptionId = route.subscriptionId,
                     onNavigateBack = { navController.navigateUp() }
                 )
             }
         }
     }
 }
-
-//@Preview(showBackground = true)
-//@Composable
-//fun GreetingPreview(
-//    modifier: Modifier = Modifier
-//) {
-//    SubtractTheme {
-//        CategoryCard(
-//            modifier = modifier,
-//            icon = "tes_1",
-//            percentage = 35,
-//            category = "Entertainment",
-//            totalPrice = 10000.0,
-//            numberOfSub = 5
-//        )
-//    }
-//}

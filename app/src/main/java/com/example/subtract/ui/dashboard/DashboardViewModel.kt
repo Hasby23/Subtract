@@ -27,23 +27,24 @@ data class DashboardUiState(
 class DashboardViewModel: ViewModel() {
     val uiState: StateFlow<DashboardUiState> = SubscriptionRepository.subscriptions.map { allSubs ->
         val activeSubs = allSubs.filter { it.isActive }
-        val totalMonthly = activeSubs.sumOf { it.price }
+        val totalMonthly = activeSubs.sumOf { it.monthlyCost() }
+        val projectedYearly = activeSubs.sumOf { it.yearlyCost() }
 
         val summaries = activeSubs
             .groupBy { it.category }
             .map { (category, subs) ->
-                val categoryTotalPrice = subs.sumOf { it.price }
+                val categoryTotalMonthly = subs.sumOf { it.monthlyCost() }
                 CategorySummary(
                     category = category,
-                    totalMonthly = categoryTotalPrice,
+                    totalMonthly = categoryTotalMonthly,
                     count = subs.size,
-                    percentage = if (totalMonthly > 0) (categoryTotalPrice / totalMonthly).toFloat() else 0f
+                    percentage = if (totalMonthly > 0) (categoryTotalMonthly / totalMonthly).toFloat() else 0f
                 )
-        }
+            }
 
         DashboardUiState(
             totalMonthlySpend = totalMonthly,
-            projectedYearlySpend = totalMonthly * 12,
+            projectedYearlySpend = projectedYearly,
             activeCount = activeSubs.size,
             categorySummaries = summaries,
             upcomingRenewals = activeSubs.sortedBy { it.nextRenewalDate }.take(3)

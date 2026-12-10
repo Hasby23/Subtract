@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 data class AllSubscriptionsUiState(
     val subscriptions: List<Subscription> = emptyList(),
@@ -64,6 +65,8 @@ class AllSubscriptionsViewModel : ViewModel() {
     }
 
     fun deleteSubscription(id: Int) {
-        SubscriptionRepository.deleteSubscription(id)
+        viewModelScope.launch {
+            SubscriptionRepository.deleteSubscription(id)
+        }
     }
 }
