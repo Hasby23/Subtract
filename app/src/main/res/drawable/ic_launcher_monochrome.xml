@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Back stacked card tab with small gap above primary card -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M42,29.5H66A5.5,5.5 0 0,1 71.5,34.5H36.5A5.5,5.5 0 0,1 42,29.5Z" />
+
+    <!-- Primary card with minus bar knocked out -->
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="M40,37H68A9,9 0 0,1 77,46V68A9,9 0 0,1 68,77H40A9,9 0 0,1 31,68V46A9,9 0 0,1 40,37Z M43.5,53.5A3.5,3.5 0 0,0 40,57A3.5,3.5 0 0,0 43.5,60.5H64.5A3.5,3.5 0 0,0 68,57A3.5,3.5 0 0,0 64.5,53.5Z" />
+</vector>
